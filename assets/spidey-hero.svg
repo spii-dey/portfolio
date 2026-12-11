@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#e23636" stop-opacity="0.38"/>
+      <stop offset="52%" stop-color="#1d4ed8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#07080d" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="suitRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff3b4e"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="suitBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#090d1f"/>
+    </linearGradient>
+    <filter id="neon">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="720" fill="#07080d"/>
+  <rect width="600" height="720" fill="url(#bgGlow)"/>
+  <g stroke="#f8fafc" stroke-opacity="0.12" stroke-width="1.2">
+    <path d="M300 0v720M0 320h600M40 40l520 640M560 40L40 680"/>
+    <circle cx="300" cy="300" r="90"/><circle cx="300" cy="300" r="185"/><circle cx="300" cy="300" r="280"/>
+  </g>
+  <!-- Shoulders & Chest -->
+  <path d="M90 720 C105 565, 165 480, 240 455 L360 455 C435 480, 495 565, 510 720 Z" fill="url(#suitBlue)"/>
+  <path d="M185 720 L215 470 L300 445 L385 470 L415 720 Z" fill="url(#suitRed)"/>
+  <!-- Chest Spider Emblem -->
+  <g fill="#07080d" stroke="#f8fafc" stroke-opacity="0.45" stroke-width="1.5">
+    <ellipse cx="300" cy="585" rx="18" ry="26"/>
+    <circle cx="300" cy="552" r="10"/>
+    <path d="M286 565 L235 515 M282 578 L220 562 M282 595 L228 638 M288 610 L255 675" stroke="#07080d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M314 565 L365 515 M318 578 L380 562 M318 595 L372 638 M312 610 L345 675" stroke="#07080d" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- Neck & Mask Head -->
+  <path d="M256 410 L344 410 L355 465 L245 465 Z" fill="#991b1b"/>
+  <path d="M300 165 C220 165, 185 235, 198 320 C210 398, 255 445, 300 448 C345 445, 390 398, 402 320 C415 235, 380 165, 300 165 Z" fill="url(#suitRed)" stroke="#07080d" stroke-width="4"/>
+  <!-- Mask Webbing Lines -->
+  <g stroke="#07080d" stroke-opacity="0.65" stroke-width="2" fill="none">
+    <path d="M300 165 V448 M215 240 L385 370 M385 240 L215 370 M196 305 H404"/>
+    <ellipse cx="300" cy="312" rx="48" ry="68"/>
+    <ellipse cx="300" cy="312" rx="82" ry="112"/>
+  </g>
+  <!-- Iconic Lenses -->
+  <path d="M218 282 C236 266, 268 278, 286 312 C264 334, 232 328, 218 282 Z" fill="#07080d"/>
+  <path d="M225 285 C240 274, 265 284, 280 310 C262 326, 237 321, 225 285 Z" fill="#f8fafc" filter="url(#neon)"/>
+  <path d="M382 282 C364 266, 332 278, 314 312 C336 334, 368 328, 382 282 Z" fill="#07080d"/>
+  <path d="M375 285 C360 274, 335 284, 320 310 C338 326, 363 321, 375 285 Z" fill="#f8fafc" filter="url(#neon)"/>
+</svg>
