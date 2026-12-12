@@ -1,13 +1,3 @@
-/**
- * SPIDEY PORTFOLIO - DEFAULT DATA & PERSISTENCE LAYER
- * ---------------------------------------------------
- * Default Admin Credentials:
- *   Route:    /admin/spidey.com  (or #/admin/spidey.com)
- *   Username: spidey@10
- *   Password: spidey.v@10
- *   SHA-256:  c7ae3799ef740637da2e47b2c527ad37b277fb9e1c5e8ae9e4ce32d0dc127cbe
- */
-
 const SPIDEY_STORAGE_KEY = 'spidey_portfolio_state_v15';
 
 const steamPoster = (appId) =>
@@ -99,7 +89,19 @@ const DEFAULT_PORTFOLIO_DATA = {
       'The hardest battles are the ones you fight silently in the dark, with nobody watching.',
       'You save everyone else, yet still end up standing alone in the rain.',
       "Some memories don't fade — they just sit quietly until midnight hits.",
-      'I gave everything I had, and still watched the ones I cared about walk away.'
+      'I gave everything I had, and still watched the ones I cared about walk away.',
+      'Smiling all day just to go back to a quiet room and stare at the ceiling at 3 AM.',
+      "It hurts most when you become a stranger to someone who knew every piece of your soul.",
+      'You carry everyone else when they break, and quietly bleed out when nobody is looking.',
+      'The worst kind of loneliness is being surrounded by people and still feeling completely unseen.',
+      "One day you realize nobody is coming to check if you're actually alright.",
+      'You forgive people silently just so the night feels a little less heavy.',
+      'Missing someone who is still alive, just not yours anymore, is a different kind of pain.',
+      'No matter how fast you swing away from the past, the guilt always lands first.',
+      'You get tired of explaining why you went quiet, so you just say you are fine.',
+      'Some promises break so quietly that only one person hears the sound.',
+      'Late nights hit hardest when the headphones stop playing and the silence answers back.',
+      'Being strong for everyone else teaches you how to fall apart without making a sound.'
     ],
     quoteLine1: 'With great frames comes zero unfinished saves.',
     quoteLine2: '66 worlds conquered, swinging solo through the digital multiverse.',
@@ -112,9 +114,10 @@ const DEFAULT_PORTFOLIO_DATA = {
     age: 21,
     gender: 'Male',
     sexuality: 'Straight',
+    relationshipStatus: 'Single',
+    currentStatus: 'Dead',
     height: '180 cm',
     weight: '51 kg',
-    complexion: 'White',
     location: 'Tamil Nadu',
     languages: 'Malayalam, Tamil, English, Hindi',
     hobbiesList: ['Watching Movies', 'Watching Series', 'Playing Games', 'Hearing Music'],
@@ -123,23 +126,33 @@ const DEFAULT_PORTFOLIO_DATA = {
     rdrSource: 'Arthur Morgan — Red Dead Redemption 2',
     quotes: [
       { text: "When the time comes, you gotta run and don't look back.", source: 'Arthur Morgan — Red Dead Redemption 2' },
-      { text: 'Honor died on the beach.', source: 'Jin Sakai — Ghost of Tsushima' },
-      { text: 'Anyone can wear the mask. You could wear the mask.', source: 'Miles Morales — Spider-Man: Into the Spider-Verse' },
-      { text: 'Bravo Six, going dark.', source: 'Captain Price — Call of Duty: Modern Warfare' },
-      { text: 'Wake up, Samurai. We have a city to burn.', source: 'Johnny Silverhand — Cyberpunk 2077' },
-      { text: "Don't be sorry. Be better.", source: 'Kratos — God of War' },
-      { text: 'Hesitation is defeat.', source: 'Isshin Ashina — Sekiro: Shadows Die Twice' },
-      { text: "You forget a thousand things every day, pal. Make sure this is one of 'em.", source: 'Michael De Santa — GTA V' }
+      { text: 'I gave you all I had. I did.', source: 'Arthur Morgan — Red Dead Redemption 2' },
+      { text: "We're more ghosts than people.", source: 'Arthur Morgan — Red Dead Redemption 2' },
+      { text: 'Everyone I have cared for has either died or left me.', source: 'Ellie — The Last of Us' },
+      { text: 'No matter what, you keep finding something to fight for — even after everything is gone.', source: 'Joel — The Last of Us' },
+      { text: 'Honor died on the beach, and nothing left feels the same.', source: 'Jin Sakai — Ghost of Tsushima' },
+      { text: "No happy endings in Night City. Wrong city, wrong people.", source: 'Johnny Silverhand — Cyberpunk 2077' },
+      { text: 'Some nights you stay up waiting for a message that already stopped coming months ago.', source: 'Late Night Thought // Earth-616' },
+      { text: 'The saddest part is remembering how happy you used to be before everything changed.', source: 'Spidey // Unsent Draft' },
+      { text: 'You wear the mask so long that even you forget what it felt like not to pretend.', source: 'Peter Parker // Midnight Patrol' },
+      { text: 'You outgrow people you swore would stay till the credits rolled.', source: '2 AM Reflection' },
+      { text: "The past is a gaping hole. You try to run from it, but the more you run, the deeper it grows.", source: 'Max Payne — Max Payne 2' },
+      { text: 'Close your heart to their desperation. Close your heart to their suffering.', source: 'Kratos — God of War' },
+      { text: 'A smile can hide a thousand tired nights nobody ever asks about.', source: 'Behind The Mask' },
+      { text: "It's strange how someone can go from being your whole world to a name you skip in your head.", source: 'Silent Playlist' },
+      { text: 'Even heroes sit on rooftops alone wishing somebody would rescue them for once.', source: 'Queens Rooftop // 3 AM' },
+      { text: 'At the end of the day, you realize some wounds never heal — you just learn to walk with them.', source: 'After The Rain' },
+      { text: 'You survive everything that tried to break you, and still end up feeling hollow inside.', source: 'Hollow Echo' }
     ],
     bio: "I'm Spidey, a 21-year-old Computer Science (CS) student from Tamil Nadu. Passionate about building clean web experiences, solving problems in code, and unwinding with immersive story-driven games, cinema, series, and music.",
     philosophy: "When the time comes, you gotta run and don't look back.",
     specs: [
       { label: 'Gender', value: 'Male' },
       { label: 'Sexuality', value: 'Straight' },
+      { label: 'Status', value: 'Single' },
       { label: 'Age', value: '21' },
       { label: 'Height', value: '180 cm' },
       { label: 'Weight', value: '51 kg' },
-      { label: 'Complexion', value: 'White' },
       { label: 'From', value: 'Tamil Nadu' },
       { label: 'Languages', value: 'Malayalam, Tamil, English, Hindi' },
       { label: 'Education', value: 'CS Student' }
@@ -2516,6 +2529,19 @@ const DEFAULT_PORTFOLIO_DATA = {
       "posterUrl": "https://static.tvmaze.com/uploads/images/original_untouched/0/1239.jpg",
       "wikiTitle": "The_Mentalist"
     }
+  ],
+  favoriteHeroes: [
+    { id: 'hero-1', name: 'Spider-Man', titleCard: 'Friendly Neighborhood Web-Slinger', wikiTitle: 'Peter_Parker_(Marvel_Cinematic_Universe)', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/0/0f/Tom_Holland_as_Spider-Man.jpg', emblem: '🕷️' },
+    { id: 'hero-2', name: 'Captain America', titleCard: 'The First Avenger', wikiTitle: 'Captain_America:_The_Winter_Soldier', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/9/9e/Captain_America_The_Winter_Soldier_poster.jpg', emblem: '🛡️' },
+    { id: 'hero-3', name: 'Superman', titleCard: 'Man of Steel', wikiTitle: 'Man_of_Steel_(film)', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/5/50/Man_of_Steel_%28film%29_poster.jpg', emblem: '☄️' },
+    { id: 'hero-4', name: 'Flash', titleCard: 'The Scarlet Speedster', wikiTitle: 'The_Flash_(2014_TV_series)', posterUrl: 'https://static.tvmaze.com/uploads/images/original_untouched/448/1121792.jpg', emblem: '⚡' },
+    { id: 'hero-5', name: 'Deadpool', titleCard: 'Merc With a Mouth', wikiTitle: 'Deadpool_%26_Wolverine', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/4/4c/Deadpool_%26_Wolverine_poster.jpg', emblem: '⚔️' },
+    { id: 'hero-6', name: 'Loki', titleCard: 'God of Stories', wikiTitle: 'Loki_(Marvel_Cinematic_Universe)', posterUrl: '', emblem: '👑' }
+  ],
+  favoriteVillains: [
+    { id: 'vil-1', name: 'Thanos', titleCard: 'The Mad Titan', wikiTitle: 'Thanos_(Marvel_Cinematic_Universe)', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/7/7b/Josh_Brolin_as_Thanos.jpeg', emblem: '💎' },
+    { id: 'vil-2', name: 'Homelander', titleCard: 'Leader of The Seven', wikiTitle: 'The_Boys_season_4', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/c/cc/The_Boys_Season_4.jpg', emblem: '🔥' },
+    { id: 'vil-3', name: 'Omni-Man', titleCard: 'Viltrumite Conqueror', wikiTitle: 'Invincible_(TV_series)', posterUrl: 'https://static.tvmaze.com/uploads/images/original_untouched/618/1545777.jpg', emblem: '🩸' }
   ],
   favoriteArtists: ["Imagine Dragons","A. R. Rahman","Anirudh","Sai Abhyankkar","Sia","Eminem"],
   songs: [

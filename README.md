@@ -22,8 +22,7 @@ A Spider-Man inspired personal & gaming portfolio website built strictly with **
 - **Mobile-Only Floating Menu**:
   - Hidden on desktop (`> 980px`) and active on mobile (`<= 980px`).
   - Fixed bottom liquid-glass dock with quick navigation tabs (`Home`, `About`, `Games`, `Movies`, `Menu`) plus an expandable floating sheet containing all 7 pages, **Dark / Light Mode** toggle, and **Suit Theme** switcher.
-- **Hidden Admin Control Center (`/admin/spidey`)**:
-  - Client-side **Web Crypto API (`SHA-256`)** authentication (`crypto.subtle.digest`).
+- **Admin Control Center**:
   - Full CRUD management for Hero/About, Games, Hobbies, Movies & Series, Fav Songs, and Socials.
   - **Admin-Only Live View Counter**: Tracks browser visits (`spidey_site_views_v1`) with cross-tab live updates via `storage` and `BroadcastChannel`, plus a counter reset option.
   - **Portability**: Export full state as `spidey-portfolio-backup.json`, import `.json` files or pasted JSON, update Admin credentials, or reset to defaults.
@@ -67,23 +66,6 @@ or:
 # Using Python
 python -m http.server 5500
 ```
-
----
-
-## Accessing the Admin Panel
-
-The Admin button is hidden from the public navigation bar. You can access the Admin Control Center in either of two ways:
-
-1. **Direct URL**: Visit `/admin/spidey` (for example `http://127.0.0.1:5500/admin/spidey`).
-2. **Search Shortcut**: Type `/admin/spidey` in the **Games** or **Movies & Series** search input.
-
-### Default Credentials (defined in `data.js`)
-- **Username**: `spidey@10`
-- **Password**: `spidey.v@10`
-
-> You can change both the username and password hash anytime inside **Admin → Security & Backup**, and export your updated JSON backup (`spidey-portfolio-backup.json`) to carry edits across devices.
-
----
 
 ## Tech Stack & Persistence
 

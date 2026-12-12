@@ -43,6 +43,30 @@
         }
         merged.socials = socials;
         merged._githubSeeded = true;
+      }
+      if (!parsed._v16SadAboutSeeded) {
+        const defs = cloneDefault();
+        merged.hero = { ...(defs.hero), ...(merged.hero || {}), sadQuotes: defs.hero.sadQuotes };
+        merged.about = {
+          ...(defs.about),
+          ...(merged.about || {}),
+          quotes: defs.about.quotes,
+          currentStatus: (merged.about && merged.about.currentStatus) || 'Dead',
+          relationshipStatus: (merged.about && merged.about.relationshipStatus) || 'Single'
+        };
+        delete merged.about.complexion;
+        merged._v16SadAboutSeeded = true;
+      }
+      if (!parsed._v20HomelanderBarFix) {
+        const defs = cloneDefault();
+        merged.favoriteHeroes = defs.favoriteHeroes;
+        merged.favoriteVillains = defs.favoriteVillains;
+        merged._v17HeroesVillainsSeeded = true;
+        merged._v18HeroCardsSeeded = true;
+        merged._v19RealMovieHeroPics = true;
+        merged._v20HomelanderBarFix = true;
+      }
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v20HomelanderBarFix) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
@@ -271,7 +295,7 @@
 
     await Promise.allSettled(
       missing.map(async (item) => {
-        const imgUrl = await fetchWikiThumbnail(item.wikiTitle, item.title);
+        const imgUrl = await fetchWikiThumbnail(item.wikiTitle, item.title || item.name);
         if (imgUrl) {
           item[urlKey] = imgUrl;
           saveState();
@@ -291,19 +315,25 @@
     card.style.setProperty('--my', `${e.clientY - r.top}px`);
   });
 
-  // ---------- Hanging Animated Spider + Interactive Web Canvas ----------
+  // ---------- Hanging Animated Spiders (Home Top) + Interactive Web Canvas ----------
   function initHangingSpider() {
     if (document.querySelector('.hanging-spider')) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'hanging-spider';
-    wrap.setAttribute('aria-hidden', 'true');
-    wrap.innerHTML = `
-      <div class="spider-silk-thread"></div>
-      <div class="spider-crawler" style="color: var(--red-bright);">
-        ${SVG.spider('')}
-      </div>
-    `;
-    document.body.appendChild(wrap);
+    const spiders = [
+      { cls: 'hanging-spider hanging-spider--left', color: 'var(--red-bright)' },
+      { cls: 'hanging-spider hanging-spider--right', color: 'var(--blue-bright)' }
+    ];
+    spiders.forEach(({ cls, color }) => {
+      const wrap = document.createElement('div');
+      wrap.className = cls;
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = `
+        <div class="spider-silk-thread"></div>
+        <div class="spider-crawler" style="color: ${color};">
+          ${SVG.spider('')}
+        </div>
+      `;
+      document.body.appendChild(wrap);
+    });
   }
 
   function initWebCanvas() {
@@ -566,6 +596,7 @@
     const adminView = document.getElementById('admin-view');
 
     if (isAdminRoute()) {
+      document.body.classList.remove('on-home');
       portfolioView.classList.add('hidden');
       adminView.classList.remove('hidden');
       updateNavbarActiveState('');
@@ -583,6 +614,7 @@
     }
 
     const activePage = getActivePage();
+    document.body.classList.toggle('on-home', activePage === 'home');
     PAGES.forEach((p) => {
       const sec = document.getElementById(p);
       if (!sec) return;
@@ -669,24 +701,28 @@
 
       <nav class="mobile-float-dock" aria-label="Mobile Floating Dock">
         <button type="button" class="mobile-dock-btn ${active === 'home' ? 'active' : ''}" data-page="home">
-          ${SVG.home}
+          <span class="mobile-dock-emoji" aria-hidden="true">🏠</span>
           <span>Home</span>
         </button>
         <button type="button" class="mobile-dock-btn ${active === 'about' ? 'active' : ''}" data-page="about">
-          ${SVG.user}
+          <span class="mobile-dock-emoji" aria-hidden="true">👤</span>
           <span>About</span>
         </button>
         <button type="button" class="mobile-dock-btn ${active === 'games' ? 'active' : ''}" data-page="games">
-          ${SVG.gamepad}
+          <span class="mobile-dock-emoji" aria-hidden="true">🎮</span>
           <span>Games</span>
         </button>
         <button type="button" class="mobile-dock-btn ${active === 'movies' ? 'active' : ''}" data-page="movies">
-          ${SVG.film}
+          <span class="mobile-dock-emoji" aria-hidden="true">🎬</span>
           <span>Movies</span>
         </button>
-        <button type="button" class="mobile-dock-btn" id="mobile-more-btn">
-          ${SVG.grid}
-          <span>Menu</span>
+        <button type="button" class="mobile-dock-btn ${active === 'songs' ? 'active' : ''}" data-page="songs">
+          <span class="mobile-dock-emoji" aria-hidden="true">🎵</span>
+          <span>Music</span>
+        </button>
+        <button type="button" class="mobile-dock-btn ${active === 'socials' ? 'active' : ''}" data-page="socials">
+          <span class="mobile-dock-emoji" aria-hidden="true">🌐</span>
+          <span>Socials</span>
         </button>
       </nav>
     `;
@@ -1042,7 +1078,7 @@
       const mRotY = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
       const mRotX = new Float32Array([1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1]);
       const mModel = matMul(mRotX, mRotY);
-      const mView = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, bob, -3.45, 1]);
+      const mView = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, bob, -3.15, 1]);
       const mProj = perspective(0.68, (canvas.width || 1) / (canvas.height || 1), 0.1, 20);
       const mvp = matMul(mProj, matMul(mView, mModel));
 
@@ -1089,6 +1125,8 @@
 
       <div class="hero-right">
         <div class="hero-aura"></div>
+        <div class="hero-hud-ring"></div>
+        <div class="hero-hud-ring-2"></div>
         <div class="hero-spidey-3d-stage">
           <canvas id="spidey-3d-canvas" aria-label="Interactive 3D Spider-Man Logo"></canvas>
         </div>
@@ -1164,7 +1202,10 @@
             <p id="about-quote-text" style="font-size: 1.08rem; font-family: var(--font-heading); font-weight: 600; margin-top: 0.28rem; color: #f8fafc;">“${escapeHtml(activeQ.text)}”</p>
           </div>
 
-          <h3 style="font-family: var(--font-heading); font-size: 1.35rem; margin-bottom: 0.5rem;">CS Student &amp; Gamer</h3>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin-bottom:0.65rem;">
+            <h3 style="font-family: var(--font-heading); font-size: 1.35rem;">CS Student &amp; Gamer</h3>
+            <span class="pill pill-red">Current Status: ${escapeHtml(a.currentStatus || 'Dead')}</span>
+          </div>
           <p style="color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.7;">${escapeHtml(a.bio)}</p>
 
           <div style="margin-top: 1.25rem;">
@@ -1180,10 +1221,10 @@
           <ul class="specs-list">
             <li><span>Gender</span><strong>${escapeHtml(a.gender || 'Male')}</strong></li>
             <li><span>Sexuality</span><strong>${escapeHtml(a.sexuality || 'Straight')}</strong></li>
+            <li><span>Status</span><strong>${escapeHtml(a.relationshipStatus || 'Single')}</strong></li>
             <li><span>Age</span><strong>${escapeHtml(a.age)}</strong></li>
             <li><span>Height</span><strong>${escapeHtml(a.height || '180 cm')}</strong></li>
             <li><span>Weight</span><strong>${escapeHtml(a.weight || '51 kg')}</strong></li>
-            <li><span>Skin Tone</span><strong>${escapeHtml(a.complexion || 'White')}</strong></li>
             <li><span>Location</span><strong>${escapeHtml(a.location || 'Tamil Nadu')}</strong></li>
             <li><span>Languages</span><strong>${escapeHtml(a.languages || 'Malayalam, Tamil, English, Hindi')}</strong></li>
           </ul>
@@ -1537,15 +1578,23 @@
     const seriesCount = state.movies.filter((m) => m.type === 'series').length;
     const favCount = state.movies.filter((m) => m.favorite).length;
 
+    const heroes = Array.isArray(state.favoriteHeroes) ? state.favoriteHeroes : [];
+    const villains = Array.isArray(state.favoriteVillains) ? state.favoriteVillains : [];
+    const totalRoster = heroes.length + villains.length;
+    const isHeroesView = uiState.movieFilter === 'heroes';
+    const searchQ = uiState.movieSearch.trim().toLowerCase();
+
+    const filteredHeroes = heroes.filter((h) => !searchQ || `${h.name} ${h.titleCard || h.alias || ''}`.toLowerCase().includes(searchQ));
+    const filteredVillains = villains.filter((v) => !searchQ || `${v.name} ${v.titleCard || v.alias || ''}`.toLowerCase().includes(searchQ));
+
     let filtered = state.movies.filter((m) => {
       if (uiState.movieFilter === 'fav') return m.favorite;
       if (uiState.movieFilter === 'all') return true;
       return m.type === uiState.movieFilter;
     });
 
-    if (uiState.movieSearch.trim()) {
-      const q = uiState.movieSearch.trim().toLowerCase();
-      filtered = filtered.filter((m) => m.title.toLowerCase().includes(q));
+    if (!isHeroesView && searchQ) {
+      filtered = filtered.filter((m) => m.title.toLowerCase().includes(searchQ));
     }
 
     switch (uiState.movieSort) {
@@ -1556,13 +1605,38 @@
       default: break;
     }
 
+    const renderCharacterCard = (char, roleType, idx) => {
+      const subtitle = char.titleCard || char.alias || (roleType === 'hero' ? 'Favorite Superhero' : 'Anti-Hero / Villain');
+      const poster = resolvePoster(char.posterUrl, char.name, subtitle.toUpperCase());
+      const fallback = makeComicPoster(char.name, subtitle.toUpperCase());
+      const badgeLabel = roleType === 'hero' ? `${char.emblem || '🦸'} Superhero` : `${char.emblem || '💀'} Anti-Hero`;
+      const badgeCls = roleType === 'hero' ? 'badge-least' : 'badge-most';
+      return `
+        <article class="card game-card character-card--${roleType} reveal-stagger" style="--stagger:${Math.min(idx, 12)}">
+          <div class="poster-wrap">
+            <img data-char-img="${escapeHtml(char.id)}" src="${poster}" alt="${escapeHtml(char.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}'" />
+            <div class="poster-overlay">
+              <div class="badge-row">
+                <span class="badge ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+              </div>
+              <h3 class="game-title">${escapeHtml(char.name)}</h3>
+              <div class="character-title-card">${escapeHtml(subtitle)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    };
+
+    const visibleCount = isHeroesView ? (filteredHeroes.length + filteredVillains.length) : filtered.length;
+    const totalCount = isHeroesView ? totalRoster : state.movies.length;
+
     el.innerHTML = `
       <div class="section-header">
         <div>
           <div class="section-kicker">// Cinema &amp; Binge &bull; ${movieCount} Movies &bull; ${seriesCount} Series</div>
           <h2 class="section-title">Movies &amp; Series Watched</h2>
         </div>
-        <span class="section-count">Showing ${filtered.length} / ${state.movies.length}</span>
+        <span class="section-count">Showing ${visibleCount} / ${totalCount}</span>
       </div>
 
       <div class="controls-bar">
@@ -1571,49 +1645,83 @@
           <button class="filter-tab ${uiState.movieFilter === 'movie' ? 'active' : ''}" data-filter="movie">Movies (${movieCount})</button>
           <button class="filter-tab ${uiState.movieFilter === 'series' ? 'active' : ''}" data-filter="series">Series (${seriesCount})</button>
           <button class="filter-tab ${uiState.movieFilter === 'fav' ? 'active' : ''}" data-filter="fav">★ Favorites (${favCount})</button>
+          <button class="filter-tab ${isHeroesView ? 'active' : ''}" data-filter="heroes">🦸 Heroes &amp; Villains (${totalRoster})</button>
         </div>
         <div class="search-sort-group">
           <div class="search-pill-wrap">
             ${SVG.search}
-            <input type="search" id="movie-search-input" class="input" placeholder="Search movies &amp; series..." value="${escapeHtml(uiState.movieSearch)}" />
+            <input type="search" id="movie-search-input" class="input" placeholder="${isHeroesView ? 'Search heroes &amp; anti-heroes...' : 'Search movies &amp; series...'}" value="${escapeHtml(uiState.movieSearch)}" />
           </div>
-          <select id="movie-sort-select" class="select">
-            <option value="default" ${uiState.movieSort === 'default' ? 'selected' : ''}>Sort: Default</option>
-            <option value="fav" ${uiState.movieSort === 'fav' ? 'selected' : ''}>Favorites First</option>
-            <option value="rating" ${uiState.movieSort === 'rating' ? 'selected' : ''}>Rating: High → Low</option>
-            <option value="year" ${uiState.movieSort === 'year' ? 'selected' : ''}>Year: New → Old</option>
-            <option value="az" ${uiState.movieSort === 'az' ? 'selected' : ''}>A – Z</option>
-          </select>
+          ${isHeroesView ? '' : `
+            <select id="movie-sort-select" class="select">
+              <option value="default" ${uiState.movieSort === 'default' ? 'selected' : ''}>Sort: Default</option>
+              <option value="fav" ${uiState.movieSort === 'fav' ? 'selected' : ''}>Favorites First</option>
+              <option value="rating" ${uiState.movieSort === 'rating' ? 'selected' : ''}>Rating: High → Low</option>
+              <option value="year" ${uiState.movieSort === 'year' ? 'selected' : ''}>Year: New → Old</option>
+              <option value="az" ${uiState.movieSort === 'az' ? 'selected' : ''}>A – Z</option>
+            </select>
+          `}
         </div>
       </div>
 
-      <div class="movies-grid">
-        ${filtered.length === 0 ? `<div class="card" style="grid-column: 1 / -1; text-align:center;">No movies or series match your search.</div>` : filtered.map((m, idx) => {
-          const poster = resolvePoster(m.posterUrl, m.title, m.type === 'series' ? 'WEB SERIES' : 'MOVIE');
-          const fallback = makeComicPoster(m.title, m.type === 'series' ? 'WEB SERIES' : 'MOVIE');
-          return `
-            <article class="card game-card reveal-stagger" style="--stagger:${Math.min(idx, 16)}">
-              <div class="poster-wrap">
-                <img data-movie-img="${escapeHtml(m.id)}" src="${poster}" alt="${escapeHtml(m.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}'" />
-                <button class="movie-fav-btn ${m.favorite ? 'active' : ''}" style="position:absolute;top:0.7rem;right:0.7rem;z-index:4;" data-movie-fav="${escapeHtml(m.id)}" title="Toggle Favorite">★</button>
-                <div class="poster-overlay">
-                  <div class="badge-row">
-                    <span class="badge">${m.type === 'series' ? '📺 Series' : '🎬 Movie'}</span>
-                    <span class="badge badge-fav">★ ${escapeHtml(m.rating)}/10</span>
-                  </div>
-                  <h3 class="game-title">${escapeHtml(m.title)}</h3>
-                  <div class="game-meta">
-                    <span>${escapeHtml(m.year)}</span>
+      ${isHeroesView ? `
+        ${filteredHeroes.length === 0 && filteredVillains.length === 0
+          ? `<div class="card" style="text-align:center;">No superheroes or anti-heroes match your search.</div>`
+          : `
+            ${filteredHeroes.length ? `
+              <div class="roster-group-header">
+                <h3 class="roster-group-title">Favorite Superheroes</h3>
+                <span class="section-count">${filteredHeroes.length} Heroes</span>
+              </div>
+              <div class="movies-grid">
+                ${filteredHeroes.map((h, idx) => renderCharacterCard(h, 'hero', idx)).join('')}
+              </div>
+            ` : ''}
+
+            ${filteredVillains.length ? `
+              <div class="roster-group-header roster-group-header--villain">
+                <h3 class="roster-group-title">Anti-Heroes &amp; Villains</h3>
+                <span class="section-count">${filteredVillains.length} Anti-Heroes</span>
+              </div>
+              <div class="movies-grid">
+                ${filteredVillains.map((v, idx) => renderCharacterCard(v, 'villain', idx)).join('')}
+              </div>
+            ` : ''}
+          `
+        }
+      ` : `
+        <div class="movies-grid">
+          ${filtered.length === 0 ? `<div class="card" style="grid-column: 1 / -1; text-align:center;">No movies or series match your search.</div>` : filtered.map((m, idx) => {
+            const poster = resolvePoster(m.posterUrl, m.title, m.type === 'series' ? 'WEB SERIES' : 'MOVIE');
+            const fallback = makeComicPoster(m.title, m.type === 'series' ? 'WEB SERIES' : 'MOVIE');
+            return `
+              <article class="card game-card reveal-stagger" style="--stagger:${Math.min(idx, 16)}">
+                <div class="poster-wrap">
+                  <img data-movie-img="${escapeHtml(m.id)}" src="${poster}" alt="${escapeHtml(m.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}'" />
+                  <button class="movie-fav-btn ${m.favorite ? 'active' : ''}" style="position:absolute;top:0.7rem;right:0.7rem;z-index:4;" data-movie-fav="${escapeHtml(m.id)}" title="Toggle Favorite">★</button>
+                  <div class="poster-overlay">
+                    <div class="badge-row">
+                      <span class="badge">${m.type === 'series' ? '📺 Series' : '🎬 Movie'}</span>
+                      <span class="badge badge-fav">★ ${escapeHtml(m.rating)}/10</span>
+                    </div>
+                    <h3 class="game-title">${escapeHtml(m.title)}</h3>
+                    <div class="game-meta">
+                      <span>${escapeHtml(m.year)}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          `;
-        }).join('')}
-      </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `}
     `;
 
-    hydrateMissingPosters(filtered, 'posterUrl', 'data-movie-img');
+    if (isHeroesView) {
+      hydrateMissingPosters([...filteredHeroes, ...filteredVillains], 'posterUrl', 'data-char-img');
+    } else {
+      hydrateMissingPosters(filtered, 'posterUrl', 'data-movie-img');
+    }
 
     el.querySelectorAll('#movie-filter-tabs .filter-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2119,15 +2227,22 @@
   }
 
   function renderAdminProfile(container) {
+    const aboutQuotesText = (state.about.quotes || [])
+      .map((q) => `${q.text} | ${q.source || 'Spidey'}`)
+      .join('\n');
+
     container.innerHTML = `
       <div class="card">
         <h3 style="font-family: var(--font-heading); font-size:1.35rem; margin-bottom: 0.9rem;">Edit Hero &amp; About Dossier</h3>
         <form id="admin-profile-form" class="form-grid">
           <div class="form-row-2">
             <div class="field"><label>Hero Big Title</label><input id="p-title" class="input" value="${escapeHtml(state.hero.title)}" /></div>
-            <div class="field"><label>Status Badge</label><input id="p-status" class="input" value="${escapeHtml(state.about.status)}" /></div>
+            <div class="field"><label>Header Status Badge</label><input id="p-status" class="input" value="${escapeHtml(state.about.status)}" /></div>
+            <div class="field"><label>Current Status (About)</label><input id="p-current-status" class="input" value="${escapeHtml(state.about.currentStatus || 'Dead')}" /></div>
+            <div class="field"><label>Personal Specs Status</label><input id="p-rel-status" class="input" value="${escapeHtml(state.about.relationshipStatus || 'Single')}" /></div>
           </div>
-          <div class="field"><label>Homepage Sad Quotes (one per line)</label><textarea id="p-sad-quotes" class="textarea" rows="4">${escapeHtml((state.hero.sadQuotes || []).join('\n'))}</textarea></div>
+          <div class="field"><label>Homepage Sad Quotes (one per line)</label><textarea id="p-sad-quotes" class="textarea" rows="5">${escapeHtml((state.hero.sadQuotes || []).join('\n'))}</textarea></div>
+          <div class="field"><label>About Rotating Quotes (Quote | Source, one per line)</label><textarea id="p-about-quotes" class="textarea" rows="5">${escapeHtml(aboutQuotesText)}</textarea></div>
           <div class="form-row-2">
             <div class="field"><label>Name</label><input id="p-name" class="input" value="${escapeHtml(state.about.name)}" /></div>
             <div class="field"><label>Gender</label><input id="p-gender" class="input" value="${escapeHtml(state.about.gender || 'Male')}" /></div>
@@ -2137,7 +2252,6 @@
           <div class="form-row-2">
             <div class="field"><label>Height</label><input id="p-height" class="input" value="${escapeHtml(state.about.height || '180 cm')}" /></div>
             <div class="field"><label>Weight</label><input id="p-weight" class="input" value="${escapeHtml(state.about.weight || '51 kg')}" /></div>
-            <div class="field"><label>Skin Tone</label><input id="p-complexion" class="input" value="${escapeHtml(state.about.complexion || 'White')}" /></div>
             <div class="field"><label>Location</label><input id="p-location" class="input" value="${escapeHtml(state.about.location || 'Tamil Nadu')}" /></div>
           </div>
           <div class="field"><label>Languages</label><input id="p-langs" class="input" value="${escapeHtml(state.about.languages || 'Malayalam, Tamil, English, Hindi')}" /></div>
@@ -2152,16 +2266,30 @@
       e.preventDefault();
       state.hero.title = document.getElementById('p-title').value.trim() || 'SPIDEY';
       state.hero.sadQuotes = document.getElementById('p-sad-quotes').value.split('\n').map((q) => q.trim()).filter(Boolean);
+      const parsedAboutQuotes = document.getElementById('p-about-quotes').value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split('|');
+          return {
+            text: (parts[0] || '').trim(),
+            source: (parts.slice(1).join('|') || 'Spidey // Earth-616').trim()
+          };
+        })
+        .filter((q) => q.text);
+      if (parsedAboutQuotes.length) state.about.quotes = parsedAboutQuotes;
       state.about.name = document.getElementById('p-name').value.trim();
       state.about.gender = document.getElementById('p-gender').value.trim();
       state.about.age = Number(document.getElementById('p-age').value) || 21;
       state.about.sexuality = document.getElementById('p-sexuality').value.trim();
       state.about.height = document.getElementById('p-height').value.trim();
       state.about.weight = document.getElementById('p-weight').value.trim();
-      state.about.complexion = document.getElementById('p-complexion').value.trim();
       state.about.location = document.getElementById('p-location').value.trim();
       state.about.languages = document.getElementById('p-langs').value.trim();
       state.about.status = document.getElementById('p-status').value.trim();
+      state.about.currentStatus = document.getElementById('p-current-status').value.trim() || 'Dead';
+      state.about.relationshipStatus = document.getElementById('p-rel-status').value.trim() || 'Single';
       state.about.rdrQuote = document.getElementById('p-rdr').value.trim();
       state.about.bio = document.getElementById('p-bio').value.trim();
       saveState();
@@ -2247,7 +2375,31 @@
       list = list.filter((m) => m.title.toLowerCase().includes(q));
     }
 
+    const heroesText = (state.favoriteHeroes || [])
+      .map((h) => [h.name, h.titleCard || h.alias, h.posterUrl].filter((x, i) => x || i < 2).join(' | '))
+      .join('\n');
+    const villainsText = (state.favoriteVillains || [])
+      .map((v) => [v.name, v.titleCard || v.alias, v.posterUrl].filter((x, i) => x || i < 2).join(' | '))
+      .join('\n');
+
     container.innerHTML = `
+      <div class="card" style="margin-bottom: 1.35rem;">
+        <h3 style="font-family: var(--font-heading); font-size:1.3rem; margin-bottom: 0.75rem;">Favorite Superheroes &amp; Anti-Heroes / Villains</h3>
+        <form id="admin-roster-form" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label>Favorite Superheroes (Name | Title Card | Poster URL, 1 per line)</label>
+              <textarea id="fav-heroes-input" class="textarea" rows="6">${escapeHtml(heroesText)}</textarea>
+            </div>
+            <div class="field">
+              <label>Anti-Heroes &amp; Villains (Name | Title Card | Poster URL, 1 per line)</label>
+              <textarea id="fav-villains-input" class="textarea" rows="6">${escapeHtml(villainsText)}</textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="width:fit-content;">Save Heroes &amp; Villains</button>
+        </form>
+      </div>
+
       <div class="card" style="margin-bottom: 1.35rem;">
         <h3 style="font-family: var(--font-heading); font-size:1.3rem; margin-bottom: 0.9rem;">${editing ? 'Edit Movie / Series' : 'Add Movie / Series'}</h3>
         <div class="admin-editor-wrap">
@@ -2319,6 +2471,33 @@
         }).join('')}
       </div>
     `;
+
+    document.getElementById('admin-roster-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parseRoster = (raw, prefix, defaultEmblem, existingList) => raw
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const [name = '', titleCard = '', posterUrl = ''] = line.split('|').map((s) => s.trim());
+          const prev = (existingList || []).find((x) => x.name.toLowerCase() === name.toLowerCase());
+          return {
+            id: prev?.id || `${prefix}-${idx + 1}`,
+            name,
+            titleCard: titleCard || prev?.titleCard || (prefix === 'hero' ? 'Favorite Superhero' : 'Anti-Hero / Villain'),
+            posterUrl: posterUrl || prev?.posterUrl || '',
+            wikiTitle: prev?.wikiTitle || name.replace(/\s+/g, '_'),
+            emblem: prev?.emblem || defaultEmblem
+          };
+        })
+        .filter((item) => item.name);
+
+      state.favoriteHeroes = parseRoster(document.getElementById('fav-heroes-input').value, 'hero', '🦸', state.favoriteHeroes);
+      state.favoriteVillains = parseRoster(document.getElementById('fav-villains-input').value, 'vil', '💀', state.favoriteVillains);
+      saveState();
+      renderAdminView();
+      showToast('Favorite Heroes & Villains updated!');
+    });
 
     document.getElementById('m-poster')?.addEventListener('input', (e) => {
       const prev = document.getElementById('m-preview-img');
