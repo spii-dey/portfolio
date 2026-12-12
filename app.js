@@ -57,16 +57,25 @@
         delete merged.about.complexion;
         merged._v16SadAboutSeeded = true;
       }
-      if (!parsed._v20HomelanderBarFix) {
+      if (!parsed._v21GamesAndHeroPics) {
         const defs = cloneDefault();
         merged.favoriteHeroes = defs.favoriteHeroes;
         merged.favoriteVillains = defs.favoriteVillains;
+        const existingGames = Array.isArray(merged.games) ? [...merged.games] : [];
+        const existingTitles = new Set(existingGames.map((g) => String(g.title || '').trim().toLowerCase()));
+        defs.games.forEach((g) => {
+          if (!existingTitles.has(String(g.title || '').trim().toLowerCase())) {
+            existingGames.push(g);
+          }
+        });
+        merged.games = existingGames;
         merged._v17HeroesVillainsSeeded = true;
         merged._v18HeroCardsSeeded = true;
         merged._v19RealMovieHeroPics = true;
         merged._v20HomelanderBarFix = true;
+        merged._v21GamesAndHeroPics = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v20HomelanderBarFix) {
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;

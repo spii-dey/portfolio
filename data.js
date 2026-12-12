@@ -72,7 +72,41 @@ const RAW_COMPLETED_GAMES = [
   { title: 'Valorant', customPoster: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/960px-Valorant_logo_-_pink_color_version.svg.png', wikiTitle: 'Valorant', favorite: false, usage: 'normal', hours: 510 },
   { title: 'Counter-Strike 2', steamId: 730, favorite: false, usage: 'normal', hours: 380 },
   { title: 'Marvel Rivals', steamId: 2767030, favorite: false, usage: 'normal', hours: 125 },
-  { title: 'Call of Duty: Modern Warfare 4 (2026)', customPoster: 'https://upload.wikimedia.org/wikipedia/en/1/1f/Call_of_Duty_Modern_Warfare_%282019%29_cover.jpg', wikiTitle: 'Call_of_Duty:_Modern_Warfare_(2019_video_game)', favorite: true, usage: 'most', hours: 27 }
+  { title: 'Call of Duty: Modern Warfare 4 (2026)', customPoster: 'https://upload.wikimedia.org/wikipedia/en/1/1f/Call_of_Duty_Modern_Warfare_%282019%29_cover.jpg', wikiTitle: 'Call_of_Duty:_Modern_Warfare_(2019_video_game)', favorite: true, usage: 'most', hours: 27 },
+  { title: 'Sons of the Forest', steamId: 1326470, favorite: false, usage: 'most', hours: 68 },
+  { title: 'The Forest', steamId: 242760, favorite: false, usage: 'normal', hours: 46 },
+  { title: 'Roblox', customPoster: 'https://upload.wikimedia.org/wikipedia/commons/3/38/Roblox_2022_Logo.png', wikiTitle: 'Roblox', favorite: false, usage: 'most', hours: 180 },
+  { title: 'Moon Sweepers', steamId: 5335510, favorite: false, usage: 'normal', hours: 22 },
+  { title: 'MECCHA CHAMELEON', steamId: 4704690, favorite: false, usage: 'normal', hours: 18 },
+  { title: 'Mecha BREAK', steamId: 2452280, favorite: false, usage: 'normal', hours: 32 },
+  { title: 'Lethal Company', steamId: 1966720, favorite: false, usage: 'normal', hours: 52 },
+  { title: 'Phasmophobia', steamId: 739630, favorite: false, usage: 'normal', hours: 48 },
+  { title: 'Content Warning', steamId: 2881650, favorite: false, usage: 'least', hours: 16 },
+  { title: 'R.E.P.O.', steamId: 3241660, favorite: false, usage: 'normal', hours: 28 },
+  { title: 'Chained Together', steamId: 2567870, favorite: false, usage: 'least', hours: 19 },
+  { title: 'Helldivers 2', steamId: 553850, favorite: false, usage: 'normal', hours: 56 },
+  { title: 'Dead by Daylight', steamId: 381210, favorite: false, usage: 'normal', hours: 64 },
+  { title: 'Left 4 Dead 2', steamId: 550, favorite: false, usage: 'normal', hours: 72 },
+  { title: 'Among Us', steamId: 945360, favorite: false, usage: 'least', hours: 25 },
+  { title: 'Apex Legends', steamId: 1172470, favorite: false, usage: 'normal', hours: 90 },
+  { title: 'It Takes Two', steamId: 1426210, favorite: false, usage: 'normal', hours: 24 },
+  { title: 'A Way Out', steamId: 1222700, favorite: false, usage: 'least', hours: 14 },
+  { title: 'The Last of Us Part II Remastered', steamId: 2531310, favorite: false, usage: 'most', hours: 44 },
+  { title: 'Uncharted: Legacy of Thieves Collection', steamId: 1659420, favorite: false, usage: 'normal', hours: 36 },
+  { title: 'Mafia: Definitive Edition', steamId: 1030840, favorite: false, usage: 'normal', hours: 28 },
+  { title: 'Mafia II: Definitive Edition', steamId: 1030830, favorite: false, usage: 'normal', hours: 24 },
+  { title: 'A Plague Tale: Innocence', steamId: 752590, favorite: false, usage: 'normal', hours: 22 },
+  { title: 'A Plague Tale: Requiem', steamId: 1182900, favorite: false, usage: 'normal', hours: 29 },
+  { title: 'Batman: Arkham Knight', steamId: 208650, favorite: false, usage: 'most', hours: 58 },
+  { title: "Death Stranding Director's Cut", steamId: 1850570, favorite: false, usage: 'normal', hours: 62 },
+  { title: 'Star Wars Jedi: Fallen Order', steamId: 1172380, favorite: false, usage: 'normal', hours: 34 },
+  { title: 'Horizon Zero Dawn', steamId: 1151640, favorite: false, usage: 'normal', hours: 65 },
+  { title: 'Tomb Raider', steamId: 203160, favorite: false, usage: 'normal', hours: 26 },
+  { title: 'Rise of the Tomb Raider', steamId: 391220, favorite: false, usage: 'normal', hours: 31 },
+  { title: 'Shadow of the Tomb Raider', steamId: 750920, favorite: false, usage: 'normal', hours: 33 },
+  { title: 'Metro Exodus', steamId: 412020, favorite: false, usage: 'normal', hours: 37 },
+  { title: 'Resident Evil Village', steamId: 1196590, favorite: false, usage: 'normal', hours: 26 },
+  { title: 'Sleeping Dogs: Definitive Edition', steamId: 307690, favorite: false, usage: 'normal', hours: 42 }
 ];
 
 const DEFAULT_PORTFOLIO_DATA = {
@@ -2536,11 +2570,11 @@ const DEFAULT_PORTFOLIO_DATA = {
     { id: 'hero-3', name: 'Superman', titleCard: 'Man of Steel', wikiTitle: 'Man_of_Steel_(film)', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/5/50/Man_of_Steel_%28film%29_poster.jpg', emblem: '☄️' },
     { id: 'hero-4', name: 'Flash', titleCard: 'The Scarlet Speedster', wikiTitle: 'The_Flash_(2014_TV_series)', posterUrl: 'https://static.tvmaze.com/uploads/images/original_untouched/448/1121792.jpg', emblem: '⚡' },
     { id: 'hero-5', name: 'Deadpool', titleCard: 'Merc With a Mouth', wikiTitle: 'Deadpool_%26_Wolverine', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/4/4c/Deadpool_%26_Wolverine_poster.jpg', emblem: '⚔️' },
-    { id: 'hero-6', name: 'Loki', titleCard: 'God of Stories', wikiTitle: 'Loki_(Marvel_Cinematic_Universe)', posterUrl: '', emblem: '👑' }
+    { id: 'hero-6', name: 'Loki', titleCard: 'God of Stories', wikiTitle: 'Loki_(Marvel_Cinematic_Universe)', posterUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/55/Tom_Hiddleston_as_Loki.jpg', emblem: '👑' }
   ],
   favoriteVillains: [
     { id: 'vil-1', name: 'Thanos', titleCard: 'The Mad Titan', wikiTitle: 'Thanos_(Marvel_Cinematic_Universe)', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/7/7b/Josh_Brolin_as_Thanos.jpeg', emblem: '💎' },
-    { id: 'vil-2', name: 'Homelander', titleCard: 'Leader of The Seven', wikiTitle: 'The_Boys_season_4', posterUrl: 'https://upload.wikimedia.org/wikipedia/en/c/cc/The_Boys_Season_4.jpg', emblem: '🔥' },
+    { id: 'vil-2', name: 'Homelander', titleCard: 'Leader of The Seven', wikiTitle: 'Antony_Starr', posterUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Antony_Starr_by_Gage_Skidmore.jpg', emblem: '🔥' },
     { id: 'vil-3', name: 'Omni-Man', titleCard: 'Viltrumite Conqueror', wikiTitle: 'Invincible_(TV_series)', posterUrl: 'https://static.tvmaze.com/uploads/images/original_untouched/618/1545777.jpg', emblem: '🩸' }
   ],
   favoriteArtists: ["Imagine Dragons","A. R. Rahman","Anirudh","Sai Abhyankkar","Sia","Eminem"],
