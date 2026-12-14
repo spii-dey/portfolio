@@ -360,7 +360,10 @@
     let h = (canvas.height = window.innerHeight);
     const mouse = { x: w * 0.65, y: h * 0.45 };
 
-    const count = Math.max(36, Math.min(68, Math.floor((w * h) / 18000)));
+    const isMobileViewport = w <= 768;
+    const count = isMobileViewport
+      ? Math.max(18, Math.min(24, Math.floor((w * h) / 14000)))
+      : Math.max(36, Math.min(64, Math.floor((w * h) / 18000)));
     const nodes = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * w,
       y: Math.random() * h,
@@ -391,6 +394,10 @@
     });
 
     function frame() {
+      if (document.hidden) {
+        requestAnimationFrame(frame);
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       const isSym = document.body.classList.contains('suit-symbiote');
       const is2099 = document.body.classList.contains('suit-2099');
@@ -843,7 +850,7 @@
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
     if (!gl) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 768 ? 1.5 : 2);
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width && rect.height) {
@@ -1812,7 +1819,7 @@
             <div class="vinyl-disc"></div>
             <img class="now-playing-art" data-song-img="${escapeHtml(current.id)}" src="${currentArt}" alt="${escapeHtml(current.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${makeComicPoster(current.title, 'TRACK')}'" />
           </div>
-          <div style="flex:1;min-width:200px;">
+          <div style="flex:1 1 170px;min-width:0;">
             <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem;">
               <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
               <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--red-bright);">NOW SELECTED // TRACK ${String(activeSongIndex + 1).padStart(2, '0')}</span>
