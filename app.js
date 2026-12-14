@@ -75,7 +75,13 @@
         merged._v20HomelanderBarFix = true;
         merged._v21GamesAndHeroPics = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics) {
+      if (!parsed._v22DeeperSadQuotes) {
+        const defs = cloneDefault();
+        merged.hero = { ...(defs.hero), ...(merged.hero || {}), sadQuotes: defs.hero.sadQuotes };
+        merged.about = { ...(defs.about), ...(merged.about || {}), quotes: defs.about.quotes };
+        merged._v22DeeperSadQuotes = true;
+      }
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
