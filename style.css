@@ -1105,6 +1105,70 @@ body.theme-light .spider-silk-thread {
 .about-grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: 1.35rem; }
 .about-meta-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0.95rem 0 1.25rem; }
 
+/* About Timezone Comparator */
+.tz-card {
+  margin-top: 1.35rem;
+}
+.tz-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+.tz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.tz-box {
+  padding: 1.05rem 1.15rem;
+  border-radius: 16px;
+  background: rgba(5, 7, 14, 0.72);
+  border: 1px solid var(--border-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.tz-box--india {
+  border-color: rgba(255, 59, 82, 0.42);
+  background: linear-gradient(155deg, rgba(226, 54, 54, 0.12), rgba(7, 9, 17, 0.9));
+}
+.tz-box--compare {
+  border-color: rgba(59, 130, 246, 0.42);
+  background: linear-gradient(155deg, rgba(29, 78, 216, 0.12), rgba(7, 9, 17, 0.9));
+}
+.tz-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.tz-clock {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+}
+.tz-date {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--blue-soft);
+}
+.tz-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.95rem;
+}
+@media (max-width: 780px) {
+  .tz-grid { grid-template-columns: 1fr; }
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -2184,6 +2248,19 @@ body.theme-light .dna-track { background: rgba(15, 23, 42, 0.1); }
 body.theme-light .pill-red { color: #b91c1c; }
 body.theme-light .pill-blue { color: #1d4ed8; }
 body.theme-light .game-card .game-title { color: #ffffff; }
+body.theme-light .tz-box {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.16);
+}
+body.theme-light .tz-box--india {
+  background: linear-gradient(155deg, rgba(254, 226, 226, 0.72), rgba(255, 255, 255, 0.96));
+}
+body.theme-light .tz-box--compare {
+  background: linear-gradient(155deg, rgba(219, 234, 254, 0.72), rgba(255, 255, 255, 0.96));
+}
+body.theme-light .tz-date {
+  color: var(--blue);
+}
 body.theme-light .toast {
   background: rgba(255, 255, 255, 0.96);
   color: #0f172a;

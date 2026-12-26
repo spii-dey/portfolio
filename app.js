@@ -81,7 +81,11 @@
         merged.about = { ...(defs.about), ...(merged.about || {}), quotes: defs.about.quotes };
         merged._v22DeeperSadQuotes = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes) {
+      if (!parsed._v23HeightAndTimezone) {
+        merged.about = { ...(merged.about || {}), height: '-' };
+        merged._v23HeightAndTimezone = true;
+      }
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v23HeightAndTimezone) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
@@ -173,11 +177,13 @@
   };
   let heroQuoteTimer = null;
   let aboutQuoteTimer = null;
+  let aboutClockTimer = null;
   let gamesSpotlightTimer = null;
 
   function clearPageTimers() {
     if (heroQuoteTimer) { clearInterval(heroQuoteTimer); heroQuoteTimer = null; }
     if (aboutQuoteTimer) { clearInterval(aboutQuoteTimer); aboutQuoteTimer = null; }
+    if (aboutClockTimer) { clearInterval(aboutClockTimer); aboutClockTimer = null; }
     if (gamesSpotlightTimer) { clearInterval(gamesSpotlightTimer); gamesSpotlightTimer = null; }
   }
 
@@ -1245,7 +1251,7 @@
             <li><span>Sexuality</span><strong>${escapeHtml(a.sexuality || 'Straight')}</strong></li>
             <li><span>Status</span><strong>${escapeHtml(a.relationshipStatus || 'Single')}</strong></li>
             <li><span>Age</span><strong>${escapeHtml(a.age)}</strong></li>
-            <li><span>Height</span><strong>${escapeHtml(a.height || '180 cm')}</strong></li>
+            <li><span>Height</span><strong>${escapeHtml(a.height || '-')}</strong></li>
             <li><span>Weight</span><strong>${escapeHtml(a.weight || '51 kg')}</strong></li>
             <li><span>Location</span><strong>${escapeHtml(a.location || 'Tamil Nadu')}</strong></li>
             <li><span>Languages</span><strong>${escapeHtml(a.languages || 'Malayalam, Tamil, English, Hindi')}</strong></li>
@@ -1254,6 +1260,46 @@
             <button class="btn btn-primary btn-sm" id="about-to-games">Browse ${state.games.length} Games ${SVG.arrowRight}</button>
             <button class="btn btn-secondary btn-sm" id="about-to-home">← Back Home</button>
           </div>
+        </div>
+      </div>
+
+      <div class="card tz-card">
+        <div class="tz-header">
+          <div>
+            <div class="section-kicker" style="margin-bottom:0.15rem;">// Timezone Sync</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.3rem;">Timezone Comparator</h3>
+          </div>
+          <span class="pill pill-red" id="tz-diff-badge">Calculating...</span>
+        </div>
+
+        <div class="tz-grid">
+          <div class="tz-box tz-box--india">
+            <span class="tz-label">🇮🇳 Spidey's Timezone &bull; India (IST)</span>
+            <div class="tz-clock" id="tz-india-time">--:--:--</div>
+            <div class="tz-date" id="tz-india-date">Asia/Kolkata (UTC+05:30)</div>
+          </div>
+
+          <div class="tz-box tz-box--compare">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+              <label for="tz-search-input" class="tz-label">🌍 Compare Timezone</label>
+            </div>
+            <div class="search-pill-wrap" style="width:100%;">
+              ${SVG.search}
+              <input type="search" id="tz-search-input" class="input" style="width:100%;min-width:0;" placeholder="Search country, city, or zone..." />
+            </div>
+            <select id="tz-compare-select" class="select" style="width:100%;margin-bottom:0.2rem;"></select>
+            <div class="tz-clock" id="tz-other-time">--:--:--</div>
+            <div class="tz-date" id="tz-other-date">Select a city or country</div>
+          </div>
+        </div>
+
+        <div class="tz-presets" id="tz-presets">
+          <button type="button" class="filter-tab" data-tz="Europe/London">🇬🇧 London</button>
+          <button type="button" class="filter-tab" data-tz="Asia/Dubai">🇦🇪 UAE (Dubai)</button>
+          <button type="button" class="filter-tab" data-tz="America/New_York">🇺🇸 New York</button>
+          <button type="button" class="filter-tab" data-tz="Asia/Singapore">🇸🇬 Singapore</button>
+          <button type="button" class="filter-tab" data-tz="Asia/Tokyo">🇯🇵 Tokyo</button>
+          <button type="button" class="filter-tab" data-tz="__local__">📍 My Local</button>
         </div>
       </div>
     `;
@@ -1290,6 +1336,181 @@
 
     document.getElementById('about-to-games').addEventListener('click', () => navigateToPage('games'));
     document.getElementById('about-to-home').addEventListener('click', () => navigateToPage('home'));
+
+    // Live India vs Visitor Timezone Comparator
+    const tzSelect = document.getElementById('tz-compare-select');
+    const tzSearch = document.getElementById('tz-search-input');
+    if (tzSelect) {
+      const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
+      const tzList = [
+        { zone: 'Asia/Dubai', label: 'UAE — Dubai / Abu Dhabi (GST)' },
+        { zone: 'Europe/London', label: 'UK — London (GMT/BST)' },
+        { zone: 'America/New_York', label: 'USA — New York (EST/EDT)' },
+        { zone: 'America/Chicago', label: 'USA — Chicago (CST/CDT)' },
+        { zone: 'America/Denver', label: 'USA — Denver (MST/MDT)' },
+        { zone: 'America/Los_Angeles', label: 'USA — Los Angeles (PST/PDT)' },
+        { zone: 'Asia/Riyadh', label: 'Saudi Arabia — Riyadh (AST)' },
+        { zone: 'Asia/Qatar', label: 'Qatar — Doha (AST)' },
+        { zone: 'Asia/Kuwait', label: 'Kuwait — Kuwait City (AST)' },
+        { zone: 'Asia/Muscat', label: 'Oman — Muscat (GST)' },
+        { zone: 'Asia/Bahrain', label: 'Bahrain — Manama (AST)' },
+        { zone: 'Asia/Singapore', label: 'Singapore (SGT)' },
+        { zone: 'Asia/Kuala_Lumpur', label: 'Malaysia — Kuala Lumpur (MYT)' },
+        { zone: 'Asia/Bangkok', label: 'Thailand — Bangkok (ICT)' },
+        { zone: 'Asia/Jakarta', label: 'Indonesia — Jakarta (WIB)' },
+        { zone: 'Asia/Manila', label: 'Philippines — Manila (PHT)' },
+        { zone: 'Asia/Ho_Chi_Minh', label: 'Vietnam — Ho Chi Minh (ICT)' },
+        { zone: 'Asia/Shanghai', label: 'China — Beijing / Shanghai (CST)' },
+        { zone: 'Asia/Hong_Kong', label: 'Hong Kong (HKT)' },
+        { zone: 'Asia/Taipei', label: 'Taiwan — Taipei (CST)' },
+        { zone: 'Asia/Seoul', label: 'South Korea — Seoul (KST)' },
+        { zone: 'Asia/Tokyo', label: 'Japan — Tokyo (JST)' },
+        { zone: 'Australia/Sydney', label: 'Australia — Sydney (AEST/AEDT)' },
+        { zone: 'Australia/Perth', label: 'Australia — Perth (AWST)' },
+        { zone: 'Pacific/Auckland', label: 'New Zealand — Auckland (NZST/NZDT)' },
+        { zone: 'Europe/Berlin', label: 'Germany — Berlin (CET/CEST)' },
+        { zone: 'Europe/Paris', label: 'France — Paris (CET/CEST)' },
+        { zone: 'Europe/Rome', label: 'Italy — Rome (CET/CEST)' },
+        { zone: 'Europe/Madrid', label: 'Spain — Madrid (CET/CEST)' },
+        { zone: 'Europe/Amsterdam', label: 'Netherlands — Amsterdam (CET/CEST)' },
+        { zone: 'Europe/Zurich', label: 'Switzerland — Zurich (CET/CEST)' },
+        { zone: 'Europe/Stockholm', label: 'Sweden — Stockholm (CET/CEST)' },
+        { zone: 'Europe/Oslo', label: 'Norway — Oslo (CET/CEST)' },
+        { zone: 'Europe/Warsaw', label: 'Poland — Warsaw (CET/CEST)' },
+        { zone: 'Europe/Istanbul', label: 'Turkey — Istanbul (TRT)' },
+        { zone: 'Europe/Moscow', label: 'Russia — Moscow (MSK)' },
+        { zone: 'Europe/Kyiv', label: 'Ukraine — Kyiv (EET/EEST)' },
+        { zone: 'America/Toronto', label: 'Canada — Toronto (EST/EDT)' },
+        { zone: 'America/Vancouver', label: 'Canada — Vancouver (PST/PDT)' },
+        { zone: 'America/Sao_Paulo', label: 'Brazil — Sao Paulo (BRT)' },
+        { zone: 'America/Argentina/Buenos_Aires', label: 'Argentina — Buenos Aires (ART)' },
+        { zone: 'America/Mexico_City', label: 'Mexico — Mexico City (CST)' },
+        { zone: 'Africa/Johannesburg', label: 'South Africa — Johannesburg (SAST)' },
+        { zone: 'Africa/Lagos', label: 'Nigeria — Lagos (WAT)' },
+        { zone: 'Africa/Cairo', label: 'Egypt — Cairo (EET)' },
+        { zone: 'Africa/Nairobi', label: 'Kenya — Nairobi (EAT)' },
+        { zone: 'Asia/Karachi', label: 'Pakistan — Karachi (PKT)' },
+        { zone: 'Asia/Dhaka', label: 'Bangladesh — Dhaka (BST)' },
+        { zone: 'Asia/Colombo', label: 'Sri Lanka — Colombo (IST)' },
+        { zone: 'Asia/Kathmandu', label: 'Nepal — Kathmandu (NPT)' },
+        { zone: 'Asia/Kolkata', label: 'India — IST (UTC+05:30)' }
+      ];
+
+      if (typeof Intl.supportedValuesOf === 'function') {
+        const seen = new Set(tzList.map((t) => t.zone));
+        try {
+          Intl.supportedValuesOf('timeZone').forEach((z) => {
+            if (!seen.has(z)) {
+              seen.add(z);
+              tzList.push({ zone: z, label: z.replace(/_/g, ' ').replace(/\//g, ' — ') });
+            }
+          });
+        } catch {
+          // Ignore if browser restricts supportedValuesOf
+        }
+      }
+
+      if (!tzList.some((t) => t.zone === localZone)) {
+        tzList.unshift({ zone: localZone, label: `My Local (${localZone})` });
+      }
+
+      let selectedCompare = localZone !== 'Asia/Kolkata' ? localZone : 'Asia/Dubai';
+      const populateTzOptions = (query = '') => {
+        const q = query.trim().toLowerCase();
+        const matches = q
+          ? tzList.filter((t) => `${t.label} ${t.zone}`.toLowerCase().includes(q))
+          : tzList;
+        if (!matches.length) {
+          tzSelect.innerHTML = '<option value="">No matching timezone</option>';
+          return;
+        }
+        if (!matches.some((t) => t.zone === selectedCompare)) {
+          selectedCompare = matches[0].zone;
+        }
+        tzSelect.innerHTML = matches
+          .map((t) => `<option value="${escapeHtml(t.zone)}" ${t.zone === selectedCompare ? 'selected' : ''}>${escapeHtml(t.label)}</option>`)
+          .join('');
+      };
+      populateTzOptions('');
+
+      const getOffsetMinutes = (date, timeZone) => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(date);
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        const hr = map.hour === '24' ? '00' : map.hour;
+        const asUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day), Number(hr), Number(map.minute), Number(map.second));
+        return Math.round((asUtc - date.getTime()) / 60000);
+      };
+
+      const updateTimezones = () => {
+        const indiaEl = document.getElementById('tz-india-time');
+        const indiaDateEl = document.getElementById('tz-india-date');
+        const otherEl = document.getElementById('tz-other-time');
+        const otherDateEl = document.getElementById('tz-other-date');
+        const diffEl = document.getElementById('tz-diff-badge');
+        if (!indiaEl || !otherEl) return;
+
+        const now = new Date();
+        const compareZone = tzSelect.value || 'Asia/Dubai';
+        const timeOpts = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        const dateOpts = { weekday: 'short', month: 'short', day: 'numeric' };
+
+        indiaEl.textContent = now.toLocaleTimeString('en-IN', { ...timeOpts, timeZone: 'Asia/Kolkata' });
+        if (indiaDateEl) indiaDateEl.textContent = `${now.toLocaleDateString('en-IN', { ...dateOpts, timeZone: 'Asia/Kolkata' })} • IST (UTC+05:30)`;
+
+        try {
+          otherEl.textContent = now.toLocaleTimeString('en-US', { ...timeOpts, timeZone: compareZone });
+          if (otherDateEl) otherDateEl.textContent = `${now.toLocaleDateString('en-US', { ...dateOpts, timeZone: compareZone })} • ${compareZone}`;
+
+          const diffMins = getOffsetMinutes(now, 'Asia/Kolkata') - getOffsetMinutes(now, compareZone);
+          if (diffEl) {
+            if (diffMins === 0) {
+              diffEl.textContent = 'Same time as India';
+            } else {
+              const abs = Math.abs(diffMins);
+              const hrs = Math.floor(abs / 60);
+              const mins = abs % 60;
+              const span = `${hrs ? `${hrs}h ` : ''}${mins ? `${mins}m` : ''}`.trim();
+              diffEl.textContent = diffMins > 0 ? `India is ${span} ahead` : `India is ${span} behind`;
+            }
+          }
+        } catch {
+          otherEl.textContent = '--:--:--';
+          if (diffEl) diffEl.textContent = 'Timezone unavailable';
+        }
+      };
+
+      updateTimezones();
+      if (aboutClockTimer) clearInterval(aboutClockTimer);
+      aboutClockTimer = setInterval(updateTimezones, 1000);
+      tzSelect.addEventListener('change', () => {
+        selectedCompare = tzSelect.value;
+        updateTimezones();
+      });
+      tzSearch?.addEventListener('input', (e) => {
+        populateTzOptions(e.target.value);
+        updateTimezones();
+      });
+      document.querySelectorAll('#tz-presets [data-tz]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetZone = btn.dataset.tz === '__local__' ? localZone : btn.dataset.tz;
+          if (tzSearch) tzSearch.value = '';
+          selectedCompare = targetZone;
+          populateTzOptions('');
+          tzSelect.value = targetZone;
+          updateTimezones();
+        });
+      });
+    }
   }
 
   // ---------- Render Completed Games Vault ----------
@@ -2272,7 +2493,7 @@
             <div class="field"><label>Sexuality</label><input id="p-sexuality" class="input" value="${escapeHtml(state.about.sexuality)}" /></div>
           </div>
           <div class="form-row-2">
-            <div class="field"><label>Height</label><input id="p-height" class="input" value="${escapeHtml(state.about.height || '180 cm')}" /></div>
+            <div class="field"><label>Height</label><input id="p-height" class="input" value="${escapeHtml(state.about.height || '-')}" /></div>
             <div class="field"><label>Weight</label><input id="p-weight" class="input" value="${escapeHtml(state.about.weight || '51 kg')}" /></div>
             <div class="field"><label>Location</label><input id="p-location" class="input" value="${escapeHtml(state.about.location || 'Tamil Nadu')}" /></div>
           </div>
