@@ -81,11 +81,12 @@
         merged.about = { ...(defs.about), ...(merged.about || {}), quotes: defs.about.quotes };
         merged._v22DeeperSadQuotes = true;
       }
-      if (!parsed._v23HeightAndTimezone) {
-        merged.about = { ...(merged.about || {}), height: '-' };
+      if (!parsed._v24HeightWeight) {
+        merged.about = { ...(merged.about || {}), height: '176 cm', weight: '52 kg' };
         merged._v23HeightAndTimezone = true;
+        merged._v24HeightWeight = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v23HeightAndTimezone) {
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v24HeightWeight) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
@@ -1251,8 +1252,8 @@
             <li><span>Sexuality</span><strong>${escapeHtml(a.sexuality || 'Straight')}</strong></li>
             <li><span>Status</span><strong>${escapeHtml(a.relationshipStatus || 'Single')}</strong></li>
             <li><span>Age</span><strong>${escapeHtml(a.age)}</strong></li>
-            <li><span>Height</span><strong>${escapeHtml(a.height || '-')}</strong></li>
-            <li><span>Weight</span><strong>${escapeHtml(a.weight || '51 kg')}</strong></li>
+            <li><span>Height</span><strong>${escapeHtml(a.height || '176 cm')}</strong></li>
+            <li><span>Weight</span><strong>${escapeHtml(a.weight || '52 kg')}</strong></li>
             <li><span>Location</span><strong>${escapeHtml(a.location || 'Tamil Nadu')}</strong></li>
             <li><span>Languages</span><strong>${escapeHtml(a.languages || 'Malayalam, Tamil, English, Hindi')}</strong></li>
           </ul>
@@ -2493,8 +2494,8 @@
             <div class="field"><label>Sexuality</label><input id="p-sexuality" class="input" value="${escapeHtml(state.about.sexuality)}" /></div>
           </div>
           <div class="form-row-2">
-            <div class="field"><label>Height</label><input id="p-height" class="input" value="${escapeHtml(state.about.height || '-')}" /></div>
-            <div class="field"><label>Weight</label><input id="p-weight" class="input" value="${escapeHtml(state.about.weight || '51 kg')}" /></div>
+            <div class="field"><label>Height</label><input id="p-height" class="input" value="${escapeHtml(state.about.height || '176 cm')}" /></div>
+            <div class="field"><label>Weight</label><input id="p-weight" class="input" value="${escapeHtml(state.about.weight || '52 kg')}" /></div>
             <div class="field"><label>Location</label><input id="p-location" class="input" value="${escapeHtml(state.about.location || 'Tamil Nadu')}" /></div>
           </div>
           <div class="field"><label>Languages</label><input id="p-langs" class="input" value="${escapeHtml(state.about.languages || 'Malayalam, Tamil, English, Hindi')}" /></div>
