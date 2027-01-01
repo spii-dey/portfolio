@@ -95,7 +95,19 @@
         }));
         merged._v25GameDescriptions = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v24HeightWeight || !parsed._v25GameDescriptions) {
+      if (!parsed._v26Top150Games) {
+        const defs = cloneDefault();
+        const existingGames = Array.isArray(merged.games) ? [...merged.games] : [];
+        const existingTitles = new Set(existingGames.map((g) => String(g.title || '').trim().toLowerCase()));
+        defs.games.forEach((g) => {
+          if (!existingTitles.has(String(g.title || '').trim().toLowerCase())) {
+            existingGames.push(g);
+          }
+        });
+        merged.games = existingGames;
+        merged._v26Top150Games = true;
+      }
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v24HeightWeight || !parsed._v25GameDescriptions || !parsed._v26Top150Games) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
