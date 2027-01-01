@@ -86,7 +86,16 @@
         merged._v23HeightAndTimezone = true;
         merged._v24HeightWeight = true;
       }
-      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v24HeightWeight) {
+      if (!parsed._v25GameDescriptions) {
+        const defs = cloneDefault();
+        const descByTitle = new Map(defs.games.map((g) => [String(g.title || '').trim().toLowerCase(), g.description]));
+        merged.games = (Array.isArray(merged.games) ? merged.games : defs.games).map((g) => ({
+          ...g,
+          description: g.description || descByTitle.get(String(g.title || '').trim().toLowerCase()) || 'Completed from start to finish — a memorable playthrough in the vault.'
+        }));
+        merged._v25GameDescriptions = true;
+      }
+      if (!parsed._githubSeeded || !parsed._v16SadAboutSeeded || !parsed._v21GamesAndHeroPics || !parsed._v22DeeperSadQuotes || !parsed._v24HeightWeight || !parsed._v25GameDescriptions) {
         localStorage.setItem(SPIDEY_STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;
@@ -1561,14 +1570,20 @@
                 <span class="pill">${g.usage === 'most' ? '🔥 Most Used' : '💤 Least Used'}</span>
               </div>
             ` : ''}
-            <p style="color:var(--text-muted); font-size:0.9rem;">
-              Archived in Spidey's Earth-616 Completed Games Vault. Toggle favorite status or edit details anytime in the Admin Control Center.
+            <p style="color:var(--text-muted); font-size:0.92rem; line-height:1.58;">
+              ${escapeHtml(g.description || 'Completed from start to finish — a memorable playthrough in the vault.')}
             </p>
-            <div style="display:flex; gap:0.6rem; margin-top:auto;">
-              <button class="btn ${g.favorite ? 'btn-primary' : 'btn-secondary'} btn-sm" id="modal-fav-toggle">
-                ${g.favorite ? '★ Favorited' : '☆ Add to Favorites'}
-              </button>
-            </div>
+            ${isAdminAuthenticated ? `
+              <div style="display:flex; gap:0.6rem; margin-top:auto;">
+                <button class="btn ${g.favorite ? 'btn-primary' : 'btn-secondary'} btn-sm" id="modal-fav-toggle">
+                  ${g.favorite ? '★ Favorited' : '☆ Add to Favorites'}
+                </button>
+              </div>
+            ` : (g.favorite ? `
+              <div style="margin-top:auto;">
+                <span class="pill pill-red">★ Favorite</span>
+              </div>
+            ` : '')}
           </div>
         </div>
       </div>
@@ -1579,7 +1594,8 @@
     document.getElementById('game-modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'game-modal-backdrop') close();
     });
-    document.getElementById('modal-fav-toggle').addEventListener('click', () => {
+    document.getElementById('modal-fav-toggle')?.addEventListener('click', () => {
+      if (!isAdminAuthenticated) return;
       g.favorite = !g.favorite;
       saveState();
       openGameModal(g.id);
@@ -1942,7 +1958,10 @@
               <article class="card game-card reveal-stagger" style="--stagger:${Math.min(idx, 16)}">
                 <div class="poster-wrap">
                   <img data-movie-img="${escapeHtml(m.id)}" src="${poster}" alt="${escapeHtml(m.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}'" />
-                  <button class="movie-fav-btn ${m.favorite ? 'active' : ''}" style="position:absolute;top:0.7rem;right:0.7rem;z-index:4;" data-movie-fav="${escapeHtml(m.id)}" title="Toggle Favorite">★</button>
+                  ${isAdminAuthenticated
+                    ? `<button class="movie-fav-btn ${m.favorite ? 'active' : ''}" style="position:absolute;top:0.7rem;right:0.7rem;z-index:4;" data-movie-fav="${escapeHtml(m.id)}" title="Toggle Favorite">★</button>`
+                    : (m.favorite ? `<span class="badge badge-fav" style="position:absolute;top:0.7rem;right:0.7rem;z-index:4;">★ Fav</span>` : '')
+                  }
                   <div class="poster-overlay">
                     <div class="badge-row">
                       <span class="badge">${m.type === 'series' ? '📺 Series' : '🎬 Movie'}</span>
@@ -1997,6 +2016,7 @@
 
     el.querySelectorAll('[data-movie-fav]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!isAdminAuthenticated) return;
         const target = state.movies.find((m) => m.id === btn.dataset.movieFav);
         if (target) {
           target.favorite = !target.favorite;
@@ -2351,6 +2371,10 @@
               <label>Poster URL (optional — auto-fetches if blank)</label>
               <input id="g-poster" class="input" value="${escapeHtml(editing?.posterUrl || '')}" placeholder="https://..." />
             </div>
+            <div class="field">
+              <label>Description / What You Loved</label>
+              <textarea id="g-desc" class="textarea" rows="2" placeholder="e.g. Love the open world, story, and gameplay...">${escapeHtml(editing?.description || '')}</textarea>
+            </div>
             <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; width:fit-content;">
               <input id="g-fav" type="checkbox" ${editing?.favorite ? 'checked' : ''} />
               <span>Mark as ★ Favorite</span>
@@ -2432,6 +2456,7 @@
       const payload = {
         id: editing ? editing.id : `game-${Date.now()}`,
         title: document.getElementById('g-title').value.trim(),
+        description: document.getElementById('g-desc').value.trim(),
         posterUrl: document.getElementById('g-poster').value.trim(),
         fallbackHeaderUrl: editing?.fallbackHeaderUrl || '',
         wikiTitle: editing?.wikiTitle || '',
